@@ -1,0 +1,31 @@
+# Cadence EDA Tool Log and Command Files
+*.log
+*.log.*
+*.logv
+*.cmd
+*.cmd.*
+*.key
+*.history
+
+# Tool Run Directories and Internal Databases
+fv/
+work/
+.cadence/
+.innovus/
+.genus/
+.pegasus/
+timingReports/
+checkpoints/
+innovus_backup/
+
+# Cadence Setup and Configuration Files
+cds.lib
+hdl.var
+libManager.log
+cdsinfo.tag
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
