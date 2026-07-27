@@ -19,7 +19,7 @@ ccopt_design
 routeDesign
 optDesign -postRoute
 
-write_db picorv32_postroute.db
+write_db 3.Innovus/picorv32_postroute.db
 write_netlist 3.Innovus/picorv32_postroute.v
 write_sdc 3.Innovus/picorv32_postroute.sdc
 write_spef 3.Innovus/picorv32_postroute.spef

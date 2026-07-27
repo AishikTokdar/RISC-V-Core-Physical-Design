@@ -29,3 +29,13 @@ cdsinfo.tag
 Thumbs.db
 Desktop.ini
 *.tmp
+
+# Generated flow outputs and local technology inputs
+logs/
+*.db
+*.db.*
+libs/
+*.lef
+*.lib
+*.lib.gz
+*.gds.map
