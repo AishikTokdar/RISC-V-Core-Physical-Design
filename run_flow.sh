@@ -17,7 +17,15 @@ echo -e "${YELLOW}=====================================================${NC}"
 declare -a tools=("genus" "lec" "innovus" "tempus")
 for tool in "${tools[@]}"; do
     if ! command -v "$tool" &> /dev/null; then
-        echo -e "${RED}[ERROR] Required tool '$tool' is not in PATH. Please load your Cadence environments.${NC}"
+        echo -e "${RED}[ERROR] Required tool '$tool' is not in PATH. Load your Cadence tools and licenses before running the flow.${NC}"
+        exit 1
+    fi
+done
+
+declare -a inputs=("rtl/picorv32.v" "libs/sky130_fd_sc_hd__tt_025C_1v80.lib" "sky130_fd_sc_hd.lef")
+for input in "${inputs[@]}"; do
+    if [[ ! -r "$input" ]]; then
+        echo -e "${RED}[ERROR] Required input '$input' is missing or unreadable. Configure the local RTL and technology inputs.${NC}"
         exit 1
     fi
 done

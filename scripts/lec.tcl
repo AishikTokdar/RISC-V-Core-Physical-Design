@@ -1,4 +1,4 @@
-read library -both -liberty sky130_fd_sc_hd__tt_025C_1v80.lib
+read library -both -liberty libs/sky130_fd_sc_hd__tt_025C_1v80.lib
 
 read design rtl/picorv32.v -golden -verilog
 

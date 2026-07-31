@@ -16,6 +16,8 @@ The runner resolves paths from its own directory, so it can be invoked from any 
 bash run_flow.sh
 ```
 
+The runner checks executable availability and readable RTL, Liberty, and LEF inputs before starting any stage. The example Liberty path is `libs/sky130_fd_sc_hd__tt_025C_1v80.lib` and the LEF path is `sky130_fd_sc_hd.lef`. These checks do not validate a complete technology setup.
+
 The runner invokes synthesis, equivalence checking, placement and routing, and
 static timing analysis. Physical verification and GDSII export require separate
 configured tool sessions. Use a separate working copy to preserve saved results.
