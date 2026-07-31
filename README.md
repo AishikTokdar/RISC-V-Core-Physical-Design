@@ -10,7 +10,7 @@ Supply the matching `rtl/picorv32.v`, Sky130 Liberty and LEF inputs, and configu
 the scripts for the local technology and analysis environment before running.
 The RTL, PDK, timing-view setup, and physical verification decks are not bundled.
 
-From the repository root, run:
+The runner resolves paths from its own directory, so it can be invoked from any working directory. For example, from the repository root:
 
 ```bash
 bash run_flow.sh
