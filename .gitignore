@@ -39,3 +39,15 @@ libs/
 *.lib
 *.lib.gz
 *.gds.map
+
+# Local execution workspaces and lab configuration
+runs/
+rtl/
+vendor/
+config/pnr_setup.tcl
+config/sta_setup.tcl
+config/mmmc.tcl
+
+# Local Python validation caches
+__pycache__/
+*.pyc

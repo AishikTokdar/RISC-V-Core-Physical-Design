@@ -1,0 +1,13 @@
+# Copy to config/pnr_setup.tcl and use absolute paths for your lab's PDK.
+# FLOW_ROOT is exported by run_flow.sh; stage output paths use the run directory.
+set technology_lef /path/to/sky130/technology.lef
+if {![file readable $technology_lef]} {
+    error "Set technology_lef in config/pnr_setup.tcl to your lab's technology LEF."
+}
+set init_lef_file [list $technology_lef [file join $::env(FLOW_ROOT) sky130_fd_sc_hd.lef]]
+set init_mmmc_file [file join $::env(FLOW_ROOT) config mmmc.tcl]
+if {![file readable $init_mmmc_file]} {
+    error "Create config/mmmc.tcl from config/mmmc.tcl.example."
+}
+# Configure any additional extraction, routing, and library settings required
+# by your PDK/tool release. Check standard-cell supply pin mappings after init_design.

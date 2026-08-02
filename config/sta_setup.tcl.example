@@ -1,0 +1,7 @@
+# Copy to config/sta_setup.tcl. Use timing libraries approved for your run.
+set library_file [file join $::env(FLOW_ROOT) libs sky130_fd_sc_hd__tt_025C_1v80.lib]
+read_lib -max $library_file
+read_lib -min $library_file
+# This teaching setup uses one typical library. For corner-specific analysis,
+# configure early/late libraries, derates and analysis views using your lab flow.
+# Validate these commands with the help for your installed Tempus version.

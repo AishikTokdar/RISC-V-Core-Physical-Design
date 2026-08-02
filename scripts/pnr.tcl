@@ -1,9 +1,10 @@
-set_db init_layout_view 1
-set_db init_power_nets {VDD}
-set_db init_gnd_nets {VSS}
-set_db init_verilog {1.Genus/4.Synthesized_Netlist/synthesized_netlist.v}
-set_db init_top_cell {picorv32_main}
-set_db init_lef_file {sky130_fd_sc_hd.lef}
+set init_pwr_net {VDD}
+set init_gnd_net {VSS}
+set init_verilog {1.Genus/4.Synthesized_Netlist/synthesized_netlist.v}
+set init_top_cell {picorv32_main}
+set init_lef_file {sky130_fd_sc_hd.lef}
+# The lab setup supplies technology LEFs, timing views, and extraction inputs.
+source [file join $::env(FLOW_ROOT) config pnr_setup.tcl]
 init_design
 
 floorplan -site unithd -r 0.7 0.6 10.0 10.0 10.0 10.0
