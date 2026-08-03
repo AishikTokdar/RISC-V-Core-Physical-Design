@@ -6,11 +6,7 @@ This repository contains synthesis reports, equivalence-check screenshots, physi
 
 ## Results at a Glance
 
-**100 MHz target Â· 6,459 reported standard cells Â· 69,708.105 ÂµmÂ² reported cell area Â· 8.998 mW estimated power**
-
-![Final routed PicoRV32 layout in Cadence Innovus](3.Innovus/1.Layout/innovus_layout_final.png)
-
-*Final routed layout of the PicoRV32 core, showing the power distribution network and routed interconnects.*
+**100 MHz target · 6,459 reported standard cells · 69,708.105 µm² reported cell area · 8.998 mW estimated power**
 
 | Parameter | Highlighted result | Source |
 | :--- | :--- | :--- |
@@ -19,7 +15,7 @@ This repository contains synthesis reports, equivalence-check screenshots, physi
 | Setup WNS / TNS | **+0.089 ns / 0.000 ns** | [Innovus setup summary](3.Innovus/2.Setup_and_Hold_Mode/setup_mode.png) |
 | Hold WNS / TNS | **+0.431 ns / 0.000 ns** | [Innovus hold summary](3.Innovus/2.Setup_and_Hold_Mode/hold_mode.png) |
 | Standard cell count | **6,459 cells** | [Genus QoR report](1.Genus/2.Reports/report_qor.rpt) |
-| Standard cell area | **69,708.105 ÂµmÂ²** | [Genus area report](1.Genus/2.Reports/area.rpt) |
+| Standard cell area | **69,708.105 µm²** | [Genus area report](1.Genus/2.Reports/area.rpt) |
 | Estimated total power | **8.99801 mW** | [Genus power report](1.Genus/2.Reports/power.rpt) |
 | Estimated dynamic power | **8.98860 mW** | Internal + switching power in the Genus report |
 | Estimated leakage power | **0.00941532 mW** | Leakage subtotal in the Genus report |
@@ -30,10 +26,39 @@ This repository contains synthesis reports, equivalence-check screenshots, physi
 | Layout density | **78.086%** | Innovus setup and hold summaries |
 | GDSII export | **Layout file included** | [picorv32.gds](7.GDSII_Export/picorv32.gds) |
 
-Cell count, area, and power above are the reported **synthesis results**. Setup and hold margins are presented from the linked **physical implementation and timing reports**. The Genus text reports use the **`tt_100C_1v80`** operating condition: typical process, 100 Â°C, and 1.80 V.
+Cell count, area, and power above are the reported **synthesis results**. Setup and hold margins are presented from the linked **physical implementation and timing reports**. The Genus text reports use the **`tt_100C_1v80`** operating condition: typical process, 100 °C, and 1.80 V.
+
+![Final routed PicoRV32 layout in Cadence Innovus](3.Innovus/1.Layout/innovus_layout_final.png)
+
+*Final routed layout of the PicoRV32 core, showing the power distribution network and routed interconnects.*
+
+## Start Here
+
+| Your goal | Documentation |
+| :--- | :--- |
+| Understand the highlighted metrics | [Results and report reference](docs/RESULTS.md) |
+| Set up RTL, libraries, Cadence and timing views | [Getting Started](docs/GETTING_STARTED.md) |
+| Run all stages, rerun one stage, or troubleshoot | [Running the Flow](docs/RUNNING.md) |
+| Integrate the processor or prepare a physical handoff | [Integration and Handoff](docs/INTEGRATION.md) |
+
+```bash
+git clone https://github.com/AishikTokdar/RISC-V-Core-Physical-Design.git
+cd RISC-V-Core-Physical-Design
+bash run_flow.sh --help
+```
+
+After completing the lab setup in [Getting Started](docs/GETTING_STARTED.md):
+
+```bash
+bash run_flow.sh --check
+bash run_flow.sh --run-dir runs/first-run
+```
+
+Each run writes to a fresh output workspace and retains its logs and reports. For this ASIC core, deployment means **SoC integration or physical layout handoff**; follow the integration guide for the required interfaces and deliverables.
 
 ## Contents
 
+- [Start Here](#start-here)
 - [Design Flow](#design-flow)
 - [Synthesis Results](#synthesis-results)
 - [Logic Equivalence Results](#logic-equivalence-results)
@@ -48,18 +73,21 @@ Cell count, area, and power above are the reported **synthesis results**. Setup 
 
 ```mermaid
 flowchart TD
-    A[PicoRV32 RTL] --> B[Genus: synthesis]
-    B --> C[Conformal: logic equivalence]
-    C --> D[Innovus: floorplan and power grid]
-    D --> E[Placement and optimization]
-    E --> F[Clock tree synthesis]
-    F --> G[Routing and parasitic extraction]
-    G --> H[Tempus: timing analysis]
-    G --> I[Physical DRC and LVS]
-    G --> J[GDSII export]
+    A[RTL + Sky130 libraries + lab configuration] --> P[run_flow.sh --check]
+    P --> B
+    subgraph Automated[Four-stage runner: new workspace in runs/]
+        B[1. Genus: synthesis + netlist + SDC] --> C[2. Conformal: equivalence report]
+        C --> D[3. Innovus: floorplan, power, placement, CTS, routing]
+        D --> H[4. Tempus: setup, hold, coverage and constraints]
+    end
+    D --> I[Post-route netlist + SDC + SPEF]
+    I --> V[Lab physical verification + GDSII stream-out]
+    H --> V
+    V --> J[Reviewed physical handoff]
+    A --> S[RTL and SoC integration]
 ```
 
-The design flow combines synthesis, logic equivalence checking, floorplanning, power planning, placement, clock tree synthesis, routing, timing analysis, physical verification, and GDSII export.
+The runner automates synthesis through timing analysis. [Running the Flow](docs/RUNNING.md) maps each stage to its inputs and output files. [Integration and Handoff](docs/INTEGRATION.md) covers the physical verification, stream-out and system-integration steps.
 
 ## Synthesis Results
 
@@ -67,7 +95,7 @@ Genus maps the RTL to Sky130 standard cells. The [QoR report](1.Genus/2.Reports/
 
 ### Area and Power
 
-- **Area:** 69,708.105 ÂµmÂ² of synthesized standard cells.
+- **Area:** 69,708.105 µm² of synthesized standard cells.
 - **Registers:** 7.52043 mW, or 83.58% of estimated total power.
 - **Combinational logic:** 1.47758 mW, or 16.42% of estimated total power.
 - **Power components:** 7.84879 mW internal, 1.13981 mW switching, and 0.00941532 mW leakage.
@@ -203,53 +231,27 @@ The physical verification reports record **zero DRC violations** and **passing L
 
 ## Reproduction Guide
 
-### Required Inputs and Tools
+Use a **Linux lab environment** with licensed **Genus, Conformal LEC, Innovus and Tempus**, the selected RTL top, and Cadence-compatible Sky130 technology inputs. The [setup guide](docs/GETTING_STARTED.md) lists every default path, top-module choice, timing constraint and tool setup file.
 
-Use a Linux environment with licensed **Cadence Genus, Conformal LEC, Innovus, and Tempus** available in `PATH`. The saved reports identify Genus 21.14, Innovus 21.15, and Tempus 21.18. Physical verification uses the corresponding verification tools and technology rule decks.
-
-1. **Prepare the RTL.** Place the source at `rtl/picorv32.v` and configure the top module as `picorv32_main`.
-2. **Prepare the technology inputs.** The example scripts expect `libs/sky130_fd_sc_hd__tt_025C_1v80.lib` and `sky130_fd_sc_hd.lef` at the repository root. Configure the technology LEF, cell LEF, and cell GDS inputs for your installation. The runner checks these example file paths before launching a stage; update its input list if you change the script paths.
-3. **Select the analysis corner.** Set the timing libraries and analysis views for your chosen process, voltage, and temperature.
-4. **Configure timing constraints.** Review [the input SDC](constraints/picorv32.sdc), [exported synthesis SDC](1.Genus/5.Output_SDC/picorv32_out.sdc), and [post-route SDC](3.Innovus/picorv32_postroute.sdc) for the intended run.
-5. **Configure the lab environment.** Load tool modules, export license variables, and set tool paths in your shell before invoking [run_flow.sh](run_flow.sh). Use a separate working copy for new runs.
-
-The RTL, PDK libraries, MMMC analysis-view configuration, and physical verification rule decks are not included. The Tcl files are example starting points and require installation-specific setup; they do not reproduce the saved results without those inputs. The saved text reports identify September 2025 runs, while the example synthesis script selects a 25 °C library and the saved Genus reports identify a 100 °C corner. Select the intended corner consistently before rerunning. Upstream PicoRV32 uses the `picorv32` module name; supply the project-specific `picorv32_main` top or adapt the scripts and constraints to your RTL.
-
-RTL and PDK source links are listed in [References](#references).
-
-### Automated Synthesis Through Timing Analysis
-
-Run the four-stage flow from the repository root:
+1. Prepare the RTL, Liberty, cell/technology LEFs, and extraction inputs.
+2. Copy and edit the [Innovus setup](config/pnr_setup.tcl.example), [MMMC views](config/mmmc.tcl.example), and [Tempus setup](config/sta_setup.tcl.example) for your lab.
+3. Load the licensed tools, then run preflight and execute the selected stages.
 
 ```bash
-chmod +x run_flow.sh
-./run_flow.sh
+bash run_flow.sh --check
+bash run_flow.sh --run-dir runs/full-01
 ```
 
-The runner resolves paths relative to its own directory, checks tool availability and required local input files, creates output directories, and invokes **synthesis, logic equivalence, place and route, and static timing analysis**, with tool logs in `logs/`. These checks do not validate a complete PDK or timing-view configuration. A successful process exit does not by itself establish equivalence or timing closure; inspect the generated reports.
-
-Shell syntax can be checked without running the EDA tools:
+To analyze the saved post-route design using your matching Tempus configuration:
 
 ```bash
-bash -n run_flow.sh
+bash run_flow.sh --check --stage sta --from-run .
+bash run_flow.sh --stage sta --from-run . --run-dir runs/archive-sta-01
 ```
 
-### Run Individual Stages
+Run outputs include stage logs, synthesis reports/netlist/SDC, the LEC verification report, post-route netlist/SDC/SPEF, and separate setup, hold, coverage, clock and constraint reports. The [output map and troubleshooting reference](docs/RUNNING.md#output-map) explains where to find them and how to interpret completion.
 
-Create the output directories before running individual stages.
-
-| Stage | Script | Invocation from repository root |
-| :--- | :--- | :--- |
-| Synthesis | [synthesis.tcl](scripts/synthesis.tcl) | `genus -files scripts/synthesis.tcl -log logs/genus.log` |
-| Logic equivalence | [lec.tcl](scripts/lec.tcl) | `lec -dofile scripts/lec.tcl -nogui -log logs/lec.log` |
-| Place and route | [pnr.tcl](scripts/pnr.tcl) | `innovus -files scripts/pnr.tcl -log logs/innovus.log` |
-| Static timing analysis | [sta.tcl](scripts/sta.tcl) | `tempus -files scripts/sta.tcl -log logs/tempus.log` |
-
-### Physical Verification and Export
-
-Run DRC and LVS in the configured verification environment using the layout, reference netlist, and appropriate technology decks. Export GDSII from the initialized Innovus session using your installation's stream-out setup, including the layer map and matching standard-cell GDS libraries.
-
-The exported project layout is available at [7.GDSII_Export/picorv32.gds](7.GDSII_Export/picorv32.gds).
+The [handoff guide](docs/INTEGRATION.md) describes standard-cell GDS libraries, stream-out mapping, physical verification and packaging. The [results guide](docs/RESULTS.md) explains units, clock period, slack, power and area.
 
 ## Repository Structure
 
@@ -272,6 +274,9 @@ RISC-V-Core-Physical-Design/
 |-- 5.PVS/                        # Physical DRC and LVS report summaries
 |-- 6.Tempus/                     # Setup paths, clocks, constraints, debug views
 |-- 7.GDSII_Export/               # Exported picorv32.gds
+|-- config/                       # Lab setup and MMMC templates
+|-- docs/                         # Setup, execution, results and integration guides
+|-- examples/                     # Upstream-compatible picorv32_main wrapper
 |-- constraints/                  # Example input SDC
 |-- scripts/                      # Synthesis, LEC, PnR, and STA Tcl scripts
 |-- .gitignore
@@ -280,7 +285,7 @@ RISC-V-Core-Physical-Design/
 `-- run_flow.sh                   # Four-stage runner
 ```
 
-Create `rtl/` and `libs/` for the local design inputs; the runner writes runtime logs to `logs/`.
+Create `rtl/` and `libs/` for local design inputs. New run outputs and logs are written beneath `runs/<run-name>/`.
 
 ## References
 
